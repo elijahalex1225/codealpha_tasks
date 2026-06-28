@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Basic Network Sniffer</title>
+
+<style>
+/* ---------------- PAGE STYLING ---------------- */
+body {
+    background: #0a0a0a;
+    color: #e0e0e0;
+    font-family: Arial;
+    padding: 20px;
+}
+
+h1 {
+    color: #4CAF50;
+    text-align: center;
+}
+
+/* ---------------- STATS SECTION ---------------- */
+.stats {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin: 20px 0;
+}
+
+/* Each stat box */
+.stats span {
+    background: #1a1a1a;
+    padding: 10px 20px;
+    border-radius: 5px;
+}
+
+/* Number styling inside stats */
+.stats .num {
+    font-weight: bold;
+}
+
+/* Different colors for each protocol */
+.total .num { color: #4CAF50; }
+.tcp .num { color: #58a6ff; }
+.udp .num { color: #3fb950; }
+.icmp .num { color: #d29922; }
+.arp .num { color: #bc8cff; }
+
+
+/* Main packet display table */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #1a1a1a;
+    border-radius: 5px;
+}
+
+/* Table header */
+th {
+    background: #222;
+    color: #4CAF50;
+    padding: 10px;
+    text-align: left;
+    border-bottom: 2px solid #4CAF50;
+}
+
+/* Table rows */
+td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #2a2a2a;
+}
+
+/* Small labels for TCP/UDP/ICMP/ARP */
+.badge {
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 0.8em;
+}
+
+.badge-tcp { color: #58a6ff; }
+.badge-udp { color: #3fb950; }
+.badge-icmp { color: #d29922; }
+.badge-arp { color: #bc8cff; }
+</style>
+</head>
+
+<body>
+
+<!-- ---------------- PAGE TITLE ---------------- -->
+<h1>Basic Network Sniffer</h1>
+
+<!-- ---------------- LIVE STATISTICS ---------------- -->
+<div class="stats">
+    <span class="total">Total: <span class="num" id="total">0</span></span>
+    <span class="tcp">TCP: <span class="num" id="tcp">0</span></span>
+    <span class="udp">UDP: <span class="num" id="udp">0</span></span>
+    <span class="icmp">ICMP: <span class="num" id="icmp">0</span></span>
+    <span class="arp">ARP: <span class="num" id="arp">0</span></span>
+</div>
+
+<!-- ---------------- PACKET TABLE ---------------- -->
+<table>
+<thead>
+<tr>
+    <th>#</th>
+    <th>Time</th>
+    <th>Source</th>
+    <th>Destination</th>
+    <th>Protocol</th>
+    <th>Ports</th>
+    <th>Size</th>
+</tr>
+</thead>
+
+<!-- Packet data gets injected here using JavaScript -->
+<tbody id="data">
+<tr>
+    <td colspan="7" style="text-align:center;color:#666;">
+        Loading...
+    </td>
+</tr>
+</tbody>
+</table>
+
+<!-- ---------------- JAVASCRIPT LOGIC ---------------- -->
+<script>
+
+
+fetch("packets.json")
+    .then(r => r.json())
+    .then(packets => {
+
+        // Object to store protocol counts
+        let counts = {tcp:0, udp:0, icmp:0, arp:0};
+
+        let html = "";
+
+        // Loop through all captured packets
+        packets.forEach((p, i) => {
+
+            let proto = (p.proto || "unknown").toLowerCase();
+
+            // Count protocols
+            if (counts[proto] !== undefined) {
+                counts[proto]++;
+            }
+
+            // Build table rows dynamically
+            html += `<tr>
+                <td>${i+1}</td>
+                <td>${p.time || "N/A"}</td>
+                <td>${p.src || "N/A"}</td>
+                <td>${p.dst || "N/A"}</td>
+                <td>
+                    <span class="badge badge-${proto}">
+                        ${(p.proto || "Unknown").toUpperCase()}
+                    </span>
+                </td>
+                <td>${p.ports || "N/A"}</td>
+                <td>${p.size || "N/A"}</td>
+            </tr>`;
+        });
+
+        // Update statistics on page
+        document.getElementById("total").textContent = packets.length;
+        document.getElementById("tcp").textContent = counts.tcp;
+        document.getElementById("udp").textContent = counts.udp;
+        document.getElementById("icmp").textContent = counts.icmp;
+        document.getElementById("arp").textContent = counts.arp;
+
+        // Insert table data
+        document.getElementById("data").innerHTML =
+            html || '<tr><td colspan="7" style="text-align:center;color:#666;">No packets</td></tr>';
+
+    })
+
+    // Handle errors (e.g. file missing or invalid JSON)
+    .catch(() => {
+        document.getElementById("data").innerHTML =
+            '<tr><td colspan="7" style="text-align:center;color:#666;">Error loading packets.json</td></tr>';
+    });
+
+</script>
+
+</body>
+</html>

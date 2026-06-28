@@ -1,0 +1,13 @@
+{
+  "blocked_ips": [
+    "192.168.1.100",
+    "10.0.0.5"
+  ],
+  "suspicious_ports": [
+    22,
+    23,
+    3389
+  ],
+  "max_packet_size": 1400,
+  "min_packet_size": 40
+}
