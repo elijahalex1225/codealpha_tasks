@@ -83,7 +83,6 @@ Extracts key network information:
 
 * Interactive HTML dashboard
 * Live packet table view
-* Protocol-based traffic statistics
 * Easy-to-read network insights
 
 ###  Data Logging
