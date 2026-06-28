@@ -126,13 +126,11 @@ dashboard.html
 ---
 ## Screenshots
 
-### IDS Running Terminal
+### Terminal Output
+![Terminal](screenshots/terminal.png)
 
-![ Terminal](Screenshots/terminal.png)
-
-### Streamlit Dashboard
-
-![Dashboard](Screenshots/dashboard.png)
+### Dashboard View
+![Dashboard](screenshots/dashboard.png)
 
 ---
 
