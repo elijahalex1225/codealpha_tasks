@@ -142,7 +142,6 @@ The IDS can detect:
 * Suspicious ports
 * Large packets
 * ICMP traffic
-* Potential network scanning behavior
 
 Rules can be modified in:
 
